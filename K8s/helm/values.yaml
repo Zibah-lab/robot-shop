@@ -21,17 +21,17 @@ ocCreateRoute: false
 loadgen:
   enabled: true
   host: "http://web:8080/"
-  numClients: 5
+  numClients: 3
   silent: 1
   error: 1
   runTime: "0"
   resources:
     requests:
       cpu: 100m
-      memory: 100Mi
+      memory: 150Mi
     limits:
-      cpu: 200m
-      memory: 200Mi
+      cpu: 300m
+      memory: 512Mi
 
 ######################################
 # Affinities for individual workloads
