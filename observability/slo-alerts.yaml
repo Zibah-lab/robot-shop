@@ -1,0 +1,29 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: robot-shop-slo-alerts
+  namespace: monitoring
+  labels:
+    app.kubernetes.io/part-of: robot-shop
+    release: monitoring
+spec:
+  groups:
+    - name: robot-shop.slo.rules
+      rules:
+        - alert: RobotShopAvailabilitySLOBreach
+          expr: |
+            (
+              sum by (service) (rate(http_requests_total{namespace="robot-shop", service=~"web|catalogue|cart|payment", status!~"5.."}[5m]))
+              /
+              clamp_min(sum by (service) (rate(http_requests_total{namespace="robot-shop", service=~"web|catalogue|cart|payment"}[5m])), 1e-6)
+            ) < 0.995
+            and
+            sum by (service) (rate(http_requests_total{namespace="robot-shop", service=~"web|catalogue|cart|payment"}[5m])) > 0
+          for: 1m
+          labels:
+            severity: critical
+            namespace: robot-shop
+          annotations:
+            summary: "Robot Shop availability SLO breached on {{ $labels.service }}"
+            description: "Non-5xx availability for {{ $labels.service }} in namespace robot-shop dropped below 99.5% over the last 5 minutes (current: {{ $value | humanizePercentage }})."
+            runbook_url: "https://github.com/Zibah-lab/robot-shop/blob/master/docs/runbook.md"
