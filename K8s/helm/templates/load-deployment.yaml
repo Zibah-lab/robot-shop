@@ -1,0 +1,37 @@
+{{- if .Values.loadgen.enabled }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: load
+  labels:
+    service: load
+    app: load
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      service: load
+  template:
+    metadata:
+      labels:
+        service: load
+        app: load
+    spec:
+      containers:
+        - name: load
+          image: {{ .Values.image.repo }}/rs-load:{{ .Values.image.version }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          env:
+            - name: HOST
+              value: {{ .Values.loadgen.host | quote }}
+            - name: NUM_CLIENTS
+              value: {{ .Values.loadgen.numClients | quote }}
+            - name: SILENT
+              value: {{ .Values.loadgen.silent | quote }}
+            - name: ERROR
+              value: {{ .Values.loadgen.error | quote }}
+            - name: RUN_TIME
+              value: {{ .Values.loadgen.runTime | quote }}
+          resources:
+            {{- toYaml .Values.loadgen.resources | nindent 12 }}
+{{- end }}

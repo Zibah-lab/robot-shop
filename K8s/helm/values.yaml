@@ -1,28 +1,37 @@
 # Registry and repository for Docker images
-# Default is docker/robotshop/image:latest
+# Default is docker.io/robotshop/<image>:latest
 image:
   repo: robotshop
   version: latest
   pullPolicy: IfNotPresent
 
-# EUM configuration
-# Provide your key and set the endpoint
-eum:
-  key: null
-  url: https://eum-eu-west-1.instana.io
-  #url: https://eum-us-west-2.instana.io
-
 # Pod Security Policy
 psp:
   enabled: false
 
-# For the mini ones minikube, minishift set to true
+# For minikube / minishift set to true
 nodeport: false
 
-# "special" Openshift. Set to true when deploying to any openshift flavour
+# Set to true when deploying to OpenShift
 openshift: false
 
 ocCreateRoute: false
+
+# Synthetic load generator (keeps steady traffic flowing for RED metrics & SLO checks)
+loadgen:
+  enabled: true
+  host: "http://web:8080/"
+  numClients: 5
+  silent: 1
+  error: 1
+  runTime: "0"
+  resources:
+    requests:
+      cpu: 100m
+      memory: 100Mi
+    limits:
+      cpu: 200m
+      memory: 200Mi
 
 ######################################
 # Affinities for individual workloads

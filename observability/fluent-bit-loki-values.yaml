@@ -1,0 +1,73 @@
+# Helm values for grafana/loki-stack (Loki + Fluent Bit DaemonSet)
+# Install:
+#   helm upgrade --install loki grafana/loki-stack -n monitoring --create-namespace \
+#     -f observability/fluent-bit-loki-values.yaml
+
+loki:
+  enabled: true
+  isDefault: false
+  url: "http://loki:3100"
+  persistence:
+    enabled: false
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      cpu: 250m
+      memory: 384Mi
+
+promtail:
+  enabled: false
+
+fluent-bit:
+  enabled: true
+  loki:
+    serviceName: "loki"
+    servicePort: 3100
+    serviceScheme: http
+    servicePath: /api/prom/push
+  rbac:
+    create: true
+    # Disable legacy PodSecurityPolicy rules for Kubernetes 1.25+ (GKE 1.36)
+    pspEnabled: false
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 150m
+      memory: 128Mi
+  config:
+    loglevel: info
+    lineFormat: json
+    k8sLoggingParser: "On"
+    k8sLoggingExclude: "Off"
+    autoKubernetesLabels: false
+    labels: '{job="fluent-bit"}'
+    removeKeys:
+      - kubernetes
+      - stream
+    # Map Kubernetes pod labels (app, service, namespace) and parsed severity level
+    labelMap:
+      kubernetes:
+        namespace_name: namespace
+        labels:
+          app: app
+          service: service
+          release: release
+        host: node
+        container_name: container
+        pod_name: instance
+      stream: stream
+      level: level
+    parsers:
+      - Name: cri
+        Format: regex
+        Regex: ^(?<time>[^ ]+) (?<stream>stdout|stderr) (?<logtag>[^ ]*) (?<log>.*)$
+        Time_Key: time
+        Time_Format: "%Y-%m-%dT%H:%M:%S.%L%z"
+      - Name: json-level
+        Format: json
+        Time_Key: time
+        Time_Format: "%Y-%m-%dT%H:%M:%S.%L%z"
