@@ -33,10 +33,10 @@ fluent-bit:
     pspEnabled: false
   resources:
     requests:
-      cpu: 50m
-      memory: 64Mi
+      cpu: 10m
+      memory: 48Mi
     limits:
-      cpu: 150m
+      cpu: 100m
       memory: 128Mi
   config:
     loglevel: info
